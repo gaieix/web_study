@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import axios from 'axios';
 
 interface Post {
   id: number
@@ -18,16 +19,14 @@ const loadPosts = async () => {
   posts.value = []
 
   try {
-    const response = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=10')
-    if (!response.ok) throw new Error('Ошибка сети')
-    const data: Post[] = await response.json()
-    posts.value = data
+    const response = await axios.get<Post[]>('https://jsonplaceholder.typicode.com/posts?_limit=10');
+    posts.value = response.data;
   } catch (err) {
-    error.value = (err as Error).message
+    error.value = (err as Error).message;
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <template>
@@ -46,10 +45,12 @@ const loadPosts = async () => {
         Нажмите кнопку, чтобы загрузить данные
       </p>
 
-      <article v-for="post in posts" :key="post.id" class="post-card">
-        <h3>{{ post.title }}</h3>
-        <p>{{ post.body }}</p>
-      </article>
+      <ul v-if="posts.length > 0" class="post-list">
+        <li v-for="post in posts" :key="post.id" class="post-card">
+          <h3>{{ post.title }}</h3>
+          <p>{{ post.body }}</p>
+        </li>
+      </ul>
     </main>
   </div>
 </template>
