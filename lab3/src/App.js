@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import axios from 'axios';
 import './App.css';
 
 function App() {
@@ -11,16 +12,15 @@ function App() {
     setError(null);
 
     try {
-      const response = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=10');
-      if (!response.ok) throw new Error('Ошибка сети');
-      const data = await response.json();
-      setPosts(data);
+      const response = await axios.get('https://jsonplaceholder.typicode.com/posts?_limit=10');
+      setPosts(response.data);
     } catch (err) {
       setError(err.message);
     } finally {
       setIsLoading(false);
     }
   };
+
 
   return (
     <div className="app">
@@ -33,17 +33,21 @@ function App() {
 
       <main className="content">
         {error && <p className="error">Ошибка: {error}</p>}
-        
+
         {!isLoading && !error && posts.length === 0 && (
           <p className="hint">Нажмите кнопку, чтобы загрузить данные</p>
         )}
 
-        {posts.map(({ id, title, body }) => (
-          <article key={id} className="post-card">
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </article>
-        ))}
+        {posts.length > 0 && (
+          <ul className="post-list">
+            {posts.map(({ id, title, body }) => (
+              <li key={id} className="post-card">
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </main>
     </div>
   );
